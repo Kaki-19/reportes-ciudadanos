@@ -190,6 +190,140 @@
         "description": "This is a GET request and it is used to \"get\" data from an endpoint. There is no request body for a GET request, but you can use query parameters to help specify the resource you want data on (e.g., in this request, we have `id=1`).\n\nA successful GET response will have a `200 OK` status, and should include some kind of response body - for example, HTML web content or JSON data."
       },
       "response": []
+    },
+    {
+      "name": "Crear reporte (ciudadano)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_1ba4}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "Titulo",
+              "value": "Bache grande en la avenida",
+              "type": "text"
+            },
+            {
+              "key": "Descripcion",
+              "value": "Hay un bache profundo frente a la escuela que daña los carros",
+              "type": "text"
+            },
+            {
+              "key": "CategoriaId",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "Latitud",
+              "value": "24.8091",
+              "type": "text"
+            },
+            {
+              "key": "Longitud",
+              "value": "-107.3940",
+              "type": "text"
+            },
+            {
+              "key": "Direccion",
+              "value": "Av. Obregón, Centro, Culiacán",
+              "type": "text"
+            },
+            {
+              "key": "Foto",
+              "type": "file",
+              "src": [
+                "/C:/Users/kathe/Pictures/Camera Roll/WIN_20250325_09_44_08_Pro.jpg"
+              ]
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/reportes",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "reportes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Detalle ajeno (403).",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0qpf}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/reportes/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "reportes",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Mis reportes",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_04n0}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/reportes/mios",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "reportes",
+            "mios"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [
@@ -203,6 +337,18 @@
     },
     {
       "key": "json_web_token_0518",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_1ba4",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0qpf",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_04n0",
       "secret": true
     }
   ]

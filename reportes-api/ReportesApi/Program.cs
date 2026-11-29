@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,10 @@ using ReportesApi.Repositories;
 using ReportesApi.Repositories.Interfaces;
 using ReportesApi.Services;
 using ReportesApi.Services.Interfaces;
+
+// Cultura invariante: los decimales del formulario (latitud/longitud) siempre llegan con punto
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
 
 var builder = WebApplication.CreateBuilder(args);
 // User-secrets también cuando "dotnet ef" ejecuta el proyecto (ahí el entorno no es Development)
@@ -27,6 +32,9 @@ builder.Services.AddScoped<ICategoriaRepository, CategoriaRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+builder.Services.AddScoped<IReporteRepository, ReporteRepository>();
+builder.Services.AddScoped<IImageService, ImageService>();
+builder.Services.AddScoped<IReporteService, ReporteService>();
 
 // ---------- Controllers + formato estándar para errores de validación (400) ----------
 builder.Services.AddControllers();
