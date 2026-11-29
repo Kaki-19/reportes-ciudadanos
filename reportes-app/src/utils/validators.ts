@@ -21,3 +21,13 @@ export const registerSchema = z
 
 export type LoginForm = z.infer<typeof loginSchema>;
 export type RegisterForm = z.infer<typeof registerSchema>;
+
+// Formulario de reporte (mismas reglas que ReporteCreateDto en el backend)
+export const reportSchema = z.object({
+  titulo: z.string().trim().min(5, 'Mínimo 5 caracteres').max(120, 'Máximo 120 caracteres'),
+  descripcion: z.string().trim().min(10, 'Mínimo 10 caracteres').max(1000, 'Máximo 1000 caracteres'),
+  categoriaId: z.number({ message: 'Selecciona una categoría' }).int().min(1, 'Selecciona una categoría'),
+  direccion: z.string().trim().max(250, 'Máximo 250 caracteres').optional(),
+});
+
+export type ReportForm = z.infer<typeof reportSchema>;
