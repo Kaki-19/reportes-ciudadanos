@@ -12,13 +12,20 @@ export type AppTabsParamList = {
   Perfil: undefined;
 };
 
+// Stack del ciudadano: las pestañas son la raíz y encima se abren el detalle y la edición
+export type AppStackParamList = {
+  AppTabs: NavigatorScreenParams<AppTabsParamList>;
+  DetalleReporte: { id: number };
+  EditarReporte: { id: number };
+};
+
 export type AdminTabsParamList = {
   TodosReportes: undefined;
   Categorias: undefined;
   PerfilAdmin: undefined;
 };
 
-// En las semanas 3 y 4 se agregan aquí: DetalleReporte, EditarReporte, DetalleAdmin, FormCategoria
+// En la semana 4 se agregan aquí: DetalleAdmin y FormCategoria
 export type AdminStackParamList = {
   AdminTabs: NavigatorScreenParams<AdminTabsParamList>;
 };

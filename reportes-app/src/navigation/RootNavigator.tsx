@@ -3,13 +3,13 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { colors } from '../constants/theme';
 import { useAuthStore } from '../store/authStore';
 import { AdminStack } from './AdminStack';
-import { AppTabs } from './AppTabs';
+import { AppStack } from './AppStack';
 import { AuthStack } from './AuthStack';
 
 /**
  * Decide qué flujo mostrar según la sesión y el rol:
  *  - sin sesión  -> AuthStack (Login / Registro)
- *  - Ciudadano   -> AppTabs
+ *  - Ciudadano   -> AppStack (pestañas + detalle y edición)
  *  - Administrador -> AdminStack
  */
 export function RootNavigator() {
@@ -30,7 +30,7 @@ export function RootNavigator() {
   }
 
   if (status !== 'authenticated') return <AuthStack />;
-  return rol === 'Administrador' ? <AdminStack /> : <AppTabs />;
+  return rol === 'Administrador' ? <AdminStack /> : <AppStack />;
 }
 
 const styles = StyleSheet.create({
