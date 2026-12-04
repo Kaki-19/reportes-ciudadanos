@@ -7,6 +7,11 @@ export const categoryService = {
     return res.data;
   },
 
+  async getById(id: number): Promise<Category> {
+    const res = await api.get<Category>(`/categorias/${id}`);
+    return res.data;
+  },
+
   async create(data: { nombre: string; descripcion?: string }): Promise<Category> {
     const res = await api.post<Category>('/categorias', data);
     return res.data;

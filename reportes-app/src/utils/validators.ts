@@ -31,3 +31,16 @@ export const reportSchema = z.object({
 });
 
 export type ReportForm = z.infer<typeof reportSchema>;
+
+// Cambio de estado del administrador (mismas reglas que CambiarEstadoDto)
+export const statusChangeSchema = z.object({
+  comentario: z.string().trim().min(5, 'Mínimo 5 caracteres').max(500, 'Máximo 500 caracteres'),
+});
+export type StatusChangeForm = z.infer<typeof statusChangeSchema>;
+
+// Formulario de categoría (mismas reglas que CategoriaCreateDto / CategoriaUpdateDto)
+export const categorySchema = z.object({
+  nombre: z.string().trim().min(3, 'Mínimo 3 caracteres').max(60, 'Máximo 60 caracteres'),
+  descripcion: z.string().trim().max(200, 'Máximo 200 caracteres').optional(),
+});
+export type CategoryForm = z.infer<typeof categorySchema>;

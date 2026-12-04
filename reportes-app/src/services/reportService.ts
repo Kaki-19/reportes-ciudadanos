@@ -1,6 +1,6 @@
 import { api } from './api';
 import { UPLOAD_TIMEOUT_MS } from '../constants/config';
-import type { HistoryEntry, Report, ReportDetail, ReportPayload } from '../types';
+import type { HistoryEntry, MapReport, Report, ReportDetail, ReportPayload } from '../types';
 
 /** Arma el multipart/form-data que espera ReportesController */
 function toFormData(data: ReportPayload): FormData {
@@ -30,6 +30,15 @@ export const reportService = {
     if (filtros.categoriaId) params.categoriaId = filtros.categoriaId;
     if (filtros.estadoId) params.estadoId = filtros.estadoId;
     const res = await api.get<Report[]>('/reportes/mios', { params });
+    return res.data;
+  },
+
+  /** Pines del mapa: todos los reportes con sus coordenadas */
+  async getMap(filtros: { categoriaId?: number | null; estadoId?: number | null } = {}): Promise<MapReport[]> {
+    const params: Record<string, number> = {};
+    if (filtros.categoriaId) params.categoriaId = filtros.categoriaId;
+    if (filtros.estadoId) params.estadoId = filtros.estadoId;
+    const res = await api.get<MapReport[]>('/reportes/mapa', { params });
     return res.data;
   },
 

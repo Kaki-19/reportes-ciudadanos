@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 import { TOKEN_KEY } from '../constants/config';
 import { configureApi } from '../services/api';
 import { authService } from '../services/authService';
+import { useFiltersStore } from './filtersStore';
 import type { LoginRequest, RegisterRequest, User } from '../types';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
@@ -36,6 +37,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     await SecureStore.deleteItemAsync(TOKEN_KEY);
+    useFiltersStore.getState().reset(); // que el siguiente usuario no herede los filtros
     set({ token: null, user: null, status: 'unauthenticated' });
   },
 
