@@ -1,9 +1,11 @@
-﻿import Ionicons from '@expo/vector-icons/Ionicons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { colors } from '../constants/theme';
+import { AdminReportDetailScreen } from '../screens/admin/AdminReportDetailScreen';
 import { AdminReportsScreen } from '../screens/admin/AdminReportsScreen';
 import { CategoriesScreen } from '../screens/admin/CategoriesScreen';
+import { CategoryFormScreen } from '../screens/admin/CategoryFormScreen';
 import { ProfileScreen } from '../screens/ProfileScreen';
 import type { AdminStackParamList, AdminTabsParamList } from './types';
 
@@ -31,11 +33,13 @@ function AdminTabs() {
   );
 }
 
-/** Navegación del rol Administrador: stack cuya raíz son las pestañas de administración */
+/** Navegación del rol Administrador: pestañas como raíz; encima el detalle con cambio de estado y el formulario de categoría */
 export function AdminStack() {
   return (
     <Stack.Navigator>
       <Stack.Screen name="AdminTabs" component={AdminTabs} options={{ headerShown: false }} />
+      <Stack.Screen name="DetalleAdmin" component={AdminReportDetailScreen} options={{ title: 'Gestionar reporte' }} />
+      <Stack.Screen name="FormCategoria" component={CategoryFormScreen} options={{ title: 'Categoría' }} />
     </Stack.Navigator>
   );
 }

@@ -11,3 +11,12 @@ export const ESTADOS: Status[] = [
 
 /** Color de fondo suave para la etiqueta del estado (el color con transparencia) */
 export const softColor = (hex: string) => `${hex}22`;
+
+/** Estados finales: un reporte Resuelto o Rechazado ya no cambia */
+export const ESTADOS_FINALES = [4, 5];
+
+/** Estados a los que el administrador puede mover un reporte (nunca de regreso a Pendiente) */
+export function siguientesEstados(actualId: number): Status[] {
+  if (ESTADOS_FINALES.includes(actualId)) return [];
+  return ESTADOS.filter((e) => e.id !== 1 && e.id !== actualId);
+}

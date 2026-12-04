@@ -6,14 +6,14 @@ import { imageUrl } from '../utils/imageUrl';
 import { StatusChip } from './StatusChip';
 
 /** Tarjeta de un reporte en el listado */
-export function ReportCard({ report, onPress }: { report: Report; onPress: () => void }) {
+export function ReportCard({ report, onPress, showAuthor = false }: { report: Report; onPress: () => void; showAuthor?: boolean }) {
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <Image source={{ uri: imageUrl(report.fotoUrl) }} style={styles.photo} />
       <View style={styles.body}>
         <Text style={styles.title} numberOfLines={2}>{report.titulo}</Text>
         <Text style={styles.meta}>{report.categoria.nombre} · {formatDate(report.fechaCreacion)}</Text>
-        <Text style={styles.folio}>{report.folio}</Text>
+        <Text style={styles.folio}>{report.folio}{showAuthor ? ` · ${report.usuarioNombre}` : ''}</Text>
         <StatusChip estado={report.estado} />
       </View>
     </Pressable>

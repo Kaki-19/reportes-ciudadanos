@@ -93,3 +93,39 @@ export interface ReportPayload {
   /** uri local de la foto; en edición puede omitirse para conservar la actual */
   fotoUri?: string | null;
 }
+
+/** Pin del mapa (endpoint 8) */
+export interface MapReport {
+  id: number;
+  folio: string;
+  titulo: string;
+  latitud: number;
+  longitud: number;
+  categoria: { id: number; nombre: string };
+  estado: Status;
+  /** true si el reporte es del usuario actual */
+  esPropio: boolean;
+}
+
+/** Respuesta paginada del panel de administrador (endpoint 13) */
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  pagina: number;
+  tamanoPagina: number;
+  totalPaginas: number;
+}
+
+export interface CountItem {
+  id: number;
+  nombre: string;
+  color: string | null;
+  cantidad: number;
+}
+
+/** Estadísticas del administrador (endpoint 16) */
+export interface Stats {
+  total: number;
+  porEstado: CountItem[];
+  porCategoria: CountItem[];
+}
