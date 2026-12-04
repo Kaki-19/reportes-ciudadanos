@@ -25,7 +25,9 @@ export type AdminTabsParamList = {
   PerfilAdmin: undefined;
 };
 
-// En la semana 4 se agregan aquí: DetalleAdmin y FormCategoria
+// Stack del administrador: pestañas como raíz; encima el detalle con cambio de estado y el formulario de categoría
 export type AdminStackParamList = {
   AdminTabs: NavigatorScreenParams<AdminTabsParamList>;
+  DetalleAdmin: { id: number };
+  FormCategoria: { id?: number };
 };
