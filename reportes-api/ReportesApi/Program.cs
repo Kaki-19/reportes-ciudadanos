@@ -35,6 +35,7 @@ builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 builder.Services.AddScoped<IReporteRepository, ReporteRepository>();
 builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IReporteService, ReporteService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // ---------- Controllers + formato estándar para errores de validación (400) ----------
 builder.Services.AddControllers();

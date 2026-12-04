@@ -57,6 +57,60 @@ public class ReporteRepository : IReporteRepository
     public Task<bool> ExistsFolioAsync(string folio) =>
         _db.Reportes.AnyAsync(r => r.Folio == folio);
 
+    public async Task<(List<Reporte> Items, int Total)> GetPaginaAsync(int? categoriaId, int? estadoId, int pagina, int tamanoPagina)
+    {
+        var query = _db.Reportes.AsNoTracking().AsQueryable();
+        if (categoriaId.HasValue) query = query.Where(r => r.CategoriaId == categoriaId.Value);
+        if (estadoId.HasValue) query = query.Where(r => r.EstadoId == estadoId.Value);
+
+        var total = await query.CountAsync();
+        var items = await query
+            .Include(r => r.Categoria)
+            .Include(r => r.Estado)
+            .Include(r => r.Usuario)
+            .OrderByDescending(r => r.FechaCreacion)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
+            .ToListAsync();
+        return (items, total);
+    }
+
+    public Task<List<Reporte>> GetParaMapaAsync(int? categoriaId, int? estadoId)
+    {
+        var query = _db.Reportes
+            .AsNoTracking()
+            .Include(r => r.Categoria)
+            .Include(r => r.Estado)
+            .AsQueryable();
+        if (categoriaId.HasValue) query = query.Where(r => r.CategoriaId == categoriaId.Value);
+        if (estadoId.HasValue) query = query.Where(r => r.EstadoId == estadoId.Value);
+        return query.OrderByDescending(r => r.FechaCreacion).ToListAsync();
+    }
+
+    public Task<Estado?> GetEstadoAsync(int estadoId) =>
+        _db.Estados.FirstOrDefaultAsync(e => e.Id == estadoId);
+
+    public Task<List<Estado>> GetEstadosAsync() =>
+        _db.Estados.AsNoTracking().OrderBy(e => e.Id).ToListAsync();
+
+    public async Task<Dictionary<int, int>> ContarPorEstadoAsync()
+    {
+        var filas = await _db.Reportes
+            .GroupBy(r => r.EstadoId)
+            .Select(g => new { Id = g.Key, Cantidad = g.Count() })
+            .ToListAsync();
+        return filas.ToDictionary(f => f.Id, f => f.Cantidad);
+    }
+
+    public async Task<Dictionary<int, int>> ContarPorCategoriaAsync()
+    {
+        var filas = await _db.Reportes
+            .GroupBy(r => r.CategoriaId)
+            .Select(g => new { Id = g.Key, Cantidad = g.Count() })
+            .ToListAsync();
+        return filas.ToDictionary(f => f.Id, f => f.Cantidad);
+    }
+
     public async Task AddAsync(Reporte reporte) => await _db.Reportes.AddAsync(reporte);
 
     public void Remove(Reporte reporte) => _db.Reportes.Remove(reporte);
