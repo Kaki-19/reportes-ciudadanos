@@ -1,17 +1,22 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect, type CompositeScreenProps } from '@react-navigation/native';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { PrimaryButton } from '../../components/PrimaryButton';
 import { colors, radius, spacing } from '../../constants/theme';
+import type { AdminStackParamList, AdminTabsParamList } from '../../navigation/types';
 import { getErrorMessage } from '../../services/api';
 import { categoryService } from '../../services/categoryService';
 import type { Category } from '../../types';
 
-/**
- * Listado de categorías para el administrador (incluye inactivas).
- * Sirve para comprobar que el JWT y el rol Administrador funcionan contra la API.
- * El formulario de crear/editar se agrega en la semana 4.
- */
-export function CategoriesScreen() {
+type Props = CompositeScreenProps<
+  BottomTabScreenProps<AdminTabsParamList, 'Categorias'>,
+  NativeStackScreenProps<AdminStackParamList>
+>;
+
+/** RF-12: listado de categorías (incluye inactivas); al tocar una se edita */
+export function CategoriesScreen({ navigation }: Props) {
   const [data, setData] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,10 +47,18 @@ export function CategoriesScreen() {
       data={data}
       keyExtractor={(c) => String(c.id)}
       refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}
-      ListHeaderComponent={error ? <Text style={styles.error}>{error}</Text> : undefined}
+      ListHeaderComponent={
+        <View style={{ marginBottom: spacing.sm }}>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <PrimaryButton title="+ Nueva categoría" onPress={() => navigation.navigate('FormCategoria', {})} />
+        </View>
+      }
       ListEmptyComponent={!error ? <Text style={styles.empty}>No hay categorías</Text> : undefined}
       renderItem={({ item }) => (
-        <View style={styles.card}>
+        <Pressable
+          onPress={() => navigation.navigate('FormCategoria', { id: item.id })}
+          style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}
+        >
           <View style={{ flex: 1 }}>
             <Text style={styles.name}>{item.nombre}</Text>
             {item.descripcion ? <Text style={styles.desc}>{item.descripcion}</Text> : null}
@@ -53,7 +66,7 @@ export function CategoriesScreen() {
           <Text style={[styles.chip, item.activa ? styles.active : styles.inactive]}>
             {item.activa ? 'Activa' : 'Inactiva'}
           </Text>
-        </View>
+        </Pressable>
       )}
     />
   );

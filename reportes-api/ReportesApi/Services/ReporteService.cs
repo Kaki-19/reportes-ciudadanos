@@ -29,7 +29,7 @@ public class ReporteService : IReporteService
     public async Task<List<ReporteResponseDto>> GetMisReportesAsync(int usuarioId, int? categoriaId, int? estadoId)
     {
         var lista = await _reportes.GetByUsuarioAsync(usuarioId, categoriaId, estadoId);
-        return lista.Select(r => Llenar(new ReporteResponseDto(), r)).ToList();
+        return lista.Select(ReporteMapper.ToResponse).ToList();
     }
 
     public async Task<ReporteDetalleDto> GetDetalleAsync(int id, int usuarioId, bool esAdmin)
@@ -37,7 +37,7 @@ public class ReporteService : IReporteService
         var reporte = await _reportes.GetDetalleAsync(id)
                       ?? throw AppException.NotFound($"No existe el reporte {id}");
         VerificarAcceso(reporte, usuarioId, esAdmin);
-        return MapDetalle(reporte);
+        return ReporteMapper.ToDetalle(reporte);
     }
 
     public async Task<List<HistorialEstadoDto>> GetHistorialAsync(int id, int usuarioId, bool esAdmin)
@@ -46,7 +46,7 @@ public class ReporteService : IReporteService
                       ?? throw AppException.NotFound($"No existe el reporte {id}");
         VerificarAcceso(reporte, usuarioId, esAdmin);
         var historial = await _reportes.GetHistorialAsync(id);
-        return historial.Select(MapHistorial).ToList();
+        return historial.Select(ReporteMapper.ToHistorial).ToList();
     }
 
     public async Task<ReporteDetalleDto> CreateAsync(ReporteCreateDto dto, int usuarioId)
@@ -138,6 +138,12 @@ public class ReporteService : IReporteService
         _imagenes.Eliminar(foto);
     }
 
+    public async Task<List<MapaReporteDto>> GetMapaAsync(int usuarioId, int? categoriaId, int? estadoId)
+    {
+        var lista = await _reportes.GetParaMapaAsync(categoriaId, estadoId);
+        return lista.Select(r => ReporteMapper.ToMapa(r, usuarioId)).ToList();
+    }
+
     // ---------------- Reglas ----------------
 
     private async Task ValidarCategoriaAsync(int categoriaId)
@@ -173,45 +179,4 @@ public class ReporteService : IReporteService
         } while (await _reportes.ExistsFolioAsync(folio));
         return folio;
     }
-
-    // ---------------- Mapeos ----------------
-
-    private static T Llenar<T>(T dto, Reporte r) where T : ReporteResponseDto
-    {
-        dto.Id = r.Id;
-        dto.Folio = r.Folio;
-        dto.Titulo = r.Titulo;
-        dto.Descripcion = r.Descripcion;
-        dto.Categoria = new CatalogoDto { Id = r.CategoriaId, Nombre = r.Categoria?.Nombre ?? string.Empty };
-        dto.Estado = MapEstado(r.Estado) ?? new EstadoDto { Id = r.EstadoId };
-        dto.Latitud = r.Latitud;
-        dto.Longitud = r.Longitud;
-        dto.Direccion = r.Direccion;
-        dto.FotoUrl = r.FotoUrl;
-        dto.UsuarioNombre = r.Usuario?.Nombre ?? string.Empty;
-        dto.FechaCreacion = r.FechaCreacion;
-        dto.FechaActualizacion = r.FechaActualizacion;
-        dto.Editable = r.EstadoId == Estado.Pendiente;
-        return dto;
-    }
-
-    private static ReporteDetalleDto MapDetalle(Reporte r)
-    {
-        var dto = Llenar(new ReporteDetalleDto(), r);
-        dto.Historial = r.Historial.OrderBy(h => h.Fecha).Select(MapHistorial).ToList();
-        return dto;
-    }
-
-    private static HistorialEstadoDto MapHistorial(HistorialEstado h) => new()
-    {
-        Id = h.Id,
-        EstadoAnterior = MapEstado(h.EstadoAnterior),
-        EstadoNuevo = MapEstado(h.EstadoNuevo) ?? new EstadoDto { Id = h.EstadoNuevoId },
-        UsuarioNombre = h.Usuario?.Nombre ?? string.Empty,
-        Comentario = h.Comentario,
-        Fecha = h.Fecha
-    };
-
-    private static EstadoDto? MapEstado(Estado? e) =>
-        e is null ? null : new EstadoDto { Id = e.Id, Nombre = e.Nombre, Color = e.Color };
 }

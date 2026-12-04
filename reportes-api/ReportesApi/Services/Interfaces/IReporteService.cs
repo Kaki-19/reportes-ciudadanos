@@ -10,4 +10,6 @@ public interface IReporteService
     Task<ReporteDetalleDto> CreateAsync(ReporteCreateDto dto, int usuarioId);
     Task<ReporteDetalleDto> UpdateAsync(int id, ReporteUpdateDto dto, int usuarioId);
     Task DeleteAsync(int id, int usuarioId);
+    /// <summary>Pines del mapa (endpoint 8). EsPropio indica cuáles son del usuario.</summary>
+    Task<List<MapaReporteDto>> GetMapaAsync(int usuarioId, int? categoriaId, int? estadoId);
 }

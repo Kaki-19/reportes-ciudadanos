@@ -24,6 +24,12 @@ public class ReportesController : ControllerBase
     public async Task<ActionResult<List<ReporteResponseDto>>> GetMios([FromQuery] int? categoriaId, [FromQuery] int? estadoId) =>
         Ok(await _service.GetMisReportesAsync(User.GetUsuarioId(), categoriaId, estadoId));
 
+    /// <summary>Reportes con coordenadas para el mapa (todos los usuarios). EsPropio marca los del usuario.</summary>
+    [HttpGet("mapa")]
+    [ProducesResponseType(typeof(List<MapaReporteDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<List<MapaReporteDto>>> GetMapa([FromQuery] int? categoriaId, [FromQuery] int? estadoId) =>
+        Ok(await _service.GetMapaAsync(User.GetUsuarioId(), categoriaId, estadoId));
+
     /// <summary>Detalle de un reporte con su historial (dueño o administrador).</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(typeof(ReporteDetalleDto), StatusCodes.Status200OK)]
