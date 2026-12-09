@@ -59,7 +59,7 @@ export function LoginScreen({ navigation }: Props) {
           name="password"
           label="Contraseña"
           placeholder="••••••••"
-          secureTextEntry
+          password
           error={errors.password?.message}
         />
 

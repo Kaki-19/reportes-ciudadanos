@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { colors, spacing } from '../constants/theme';
 import { getErrorMessage } from '../services/api';
-import { categoryService } from '../services/categoryService';
 import type { Category, GeoPoint, ReportDetail, ReportPayload } from '../types';
 import { imageUrl } from '../utils/imageUrl';
 import { ReportForm as ReportFormValues, reportSchema } from '../utils/validators';
@@ -15,6 +14,8 @@ import { PhotoPicker } from './PhotoPicker';
 import { PrimaryButton } from './PrimaryButton';
 
 interface Props {
+  /** Categorías activas; las carga la pantalla (los componentes no llaman a la API) */
+  categories: Category[];
   /** Reporte a editar; si no se manda, el formulario es para uno nuevo */
   initial?: ReportDetail;
   submitLabel: string;
@@ -25,9 +26,7 @@ interface Props {
  * Formulario compartido por "Nuevo reporte" y "Editar reporte".
  * En una sola pantalla: categoría, foto, ubicación y textos (RNF-04: máximo 4 pasos).
  */
-export function ReportForm({ initial, submitLabel, onSubmit }: Props) {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loadingCats, setLoadingCats] = useState(true);
+export function ReportForm({ categories, initial, submitLabel, onSubmit }: Props) {
   // Foto: si es edición se muestra la actual; fotoNueva solo se llena si el usuario cambia la foto
   const [fotoNueva, setFotoNueva] = useState<string | null>(null);
   const [punto, setPunto] = useState<GeoPoint | null>(
@@ -50,14 +49,6 @@ export function ReportForm({ initial, submitLabel, onSubmit }: Props) {
       direccion: initial?.direccion ?? '',
     },
   });
-
-  useEffect(() => {
-    categoryService
-      .getAll()
-      .then(setCategories)
-      .catch((e) => setServerError(getErrorMessage(e)))
-      .finally(() => setLoadingCats(false));
-  }, []);
 
   const enviar = async (values: ReportFormValues) => {
     const faltan = {
@@ -85,17 +76,13 @@ export function ReportForm({ initial, submitLabel, onSubmit }: Props) {
 
   return (
     <View>
-      {loadingCats ? (
-        <ActivityIndicator color={colors.primary} style={{ marginBottom: spacing.md }} />
-      ) : (
-        <Controller
-          control={control}
-          name="categoriaId"
-          render={({ field }) => (
-            <CategoryPicker categories={categories} value={field.value} onChange={field.onChange} error={errors.categoriaId?.message} />
-          )}
-        />
-      )}
+      <Controller
+        control={control}
+        name="categoriaId"
+        render={({ field }) => (
+          <CategoryPicker categories={categories} value={field.value} onChange={field.onChange} error={errors.categoriaId?.message} />
+        )}
+      />
 
       <PhotoPicker
         uri={fotoNueva ?? imageUrl(initial?.fotoUrl)}

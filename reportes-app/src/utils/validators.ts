@@ -11,7 +11,12 @@ export const registerSchema = z
   .object({
     nombre: z.string().trim().min(2, 'Mínimo 2 caracteres').max(100, 'Máximo 100 caracteres'),
     correo: z.string().trim().min(1, 'El correo es obligatorio').email('Correo no válido').max(150),
-    password: z.string().min(8, 'Mínimo 8 caracteres').max(64, 'Máximo 64 caracteres'),
+    password: z
+      .string()
+      .min(8, 'Mínimo 8 caracteres')
+      .max(64, 'Máximo 64 caracteres')
+      .regex(/[A-Za-z]/, 'Debe incluir al menos una letra')
+      .regex(/[0-9]/, 'Debe incluir al menos un número'),
     confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
   })
   .refine((d) => d.password === d.confirmPassword, {

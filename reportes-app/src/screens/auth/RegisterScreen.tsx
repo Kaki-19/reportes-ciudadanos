@@ -55,7 +55,7 @@ export function RegisterScreen({ navigation }: Props) {
           name="password"
           label="Contraseña"
           placeholder="Mínimo 8 caracteres"
-          secureTextEntry
+          password
           error={errors.password?.message}
         />
         <FormInput
@@ -63,7 +63,7 @@ export function RegisterScreen({ navigation }: Props) {
           name="confirmPassword"
           label="Confirmar contraseña"
           placeholder="Repite tu contraseña"
-          secureTextEntry
+          password
           error={errors.confirmPassword?.message}
         />
 

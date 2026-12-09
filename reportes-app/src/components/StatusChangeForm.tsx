@@ -12,7 +12,8 @@ import { PrimaryButton } from './PrimaryButton';
 
 interface Props {
   estadoActual: Status;
-  onSubmit: (estadoId: number, comentario: string) => Promise<void>;
+  /** Devuelve false si el administrador canceló la confirmación */
+  onSubmit: (estadoId: number, comentario: string) => Promise<boolean>;
 }
 
 /** CU-03 / RF-10: el administrador elige el nuevo estado y escribe un comentario */
@@ -45,7 +46,8 @@ export function StatusChangeForm({ estadoActual, onSubmit }: Props) {
     }
     setServerError(null);
     try {
-      await onSubmit(estadoId, comentario);
+      const hecho = await onSubmit(estadoId, comentario);
+      if (!hecho) return;
       setEstadoId(null);
       reset({ comentario: '' });
     } catch (e) {

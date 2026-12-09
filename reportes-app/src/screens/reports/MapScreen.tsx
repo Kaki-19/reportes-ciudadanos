@@ -45,7 +45,7 @@ export function MapScreen({ navigation }: Props) {
         setTimeout(() => {
           mapRef.current?.fitToCoordinates(
             data.map((r) => ({ latitude: Number(r.latitud), longitude: Number(r.longitud) })),
-            { edgePadding: { top: 60, right: 60, bottom: 60, left: 60 }, animated: true },
+            { edgePadding: { top: 100, right: 60, bottom: 220, left: 60 }, animated: true },
           );
         }, 300);
       }

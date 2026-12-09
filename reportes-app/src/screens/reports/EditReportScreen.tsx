@@ -5,8 +5,9 @@ import { ReportForm } from '../../components/ReportForm';
 import { colors, spacing } from '../../constants/theme';
 import type { AppStackParamList } from '../../navigation/types';
 import { getErrorMessage } from '../../services/api';
+import { categoryService } from '../../services/categoryService';
 import { reportService } from '../../services/reportService';
-import type { ReportDetail } from '../../types';
+import type { Category, ReportDetail } from '../../types';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'EditarReporte'>;
 
@@ -14,10 +15,16 @@ type Props = NativeStackScreenProps<AppStackParamList, 'EditarReporte'>;
 export function EditReportScreen({ route, navigation }: Props) {
   const { id } = route.params;
   const [report, setReport] = useState<ReportDetail | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    reportService.getById(id).then(setReport).catch((e) => setError(getErrorMessage(e)));
+    Promise.all([reportService.getById(id), categoryService.getAll()])
+      .then(([r, c]) => {
+        setCategories(c);
+        setReport(r);
+      })
+      .catch((e) => setError(getErrorMessage(e)));
   }, [id]);
 
   if (error) return <Text style={styles.error}>{error}</Text>;
@@ -27,6 +34,7 @@ export function EditReportScreen({ route, navigation }: Props) {
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <ReportForm
+          categories={categories}
           initial={report}
           submitLabel="Guardar cambios"
           onSubmit={async (payload) => {
