@@ -1,5 +1,8 @@
 using System.Globalization;
+using System.Reflection;
 using System.Text;
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -39,13 +42,17 @@ builder.Services.AddScoped<IAdminService, AdminService>();
 
 // ---------- Controllers + formato estándar para errores de validación (400) ----------
 builder.Services.AddControllers();
+// FluentValidation: reglas que complementan las Data Annotations (carpeta Validators)
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 builder.Services.Configure<ApiBehaviorOptions>(options =>
 {
     options.InvalidModelStateResponseFactory = context =>
     {
         var errores = context.ModelState.Values
             .SelectMany(v => v.Errors)
-            .Select(e => string.IsNullOrWhiteSpace(e.ErrorMessage) ? "Valor inválido" : e.ErrorMessage);
+            .Select(e => TraducirError(e.ErrorMessage, e.Exception))
+            .Distinct();
         return new BadRequestObjectResult(new ErrorResponseDto("Datos inválidos", errores));
     };
 });
@@ -117,6 +124,9 @@ builder.Services.AddSwaggerGen(c =>
         Version = "v1",
         Description = "API del sistema de reporte ciudadano de problemas urbanos"
     });
+    // Comentarios /// de los controllers y DTOs (se generan con GenerateDocumentationFile)
+    var xml = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
+    if (File.Exists(xml)) c.IncludeXmlComments(xml);
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Name = "Authorization",
@@ -169,3 +179,15 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Pasa a español los errores técnicos que genera ASP.NET al leer la petición,
+// por ejemplo cuando la foto supera el límite de tamaño de la petición.
+static string TraducirError(string? mensaje, Exception? ex)
+{
+    var texto = !string.IsNullOrWhiteSpace(mensaje) ? mensaje : ex?.Message ?? string.Empty;
+    if (texto.Contains("too large", StringComparison.OrdinalIgnoreCase))
+        return "La foto no puede pesar más de 5 MB";
+    if (texto.Contains("Failed to read the request form", StringComparison.OrdinalIgnoreCase))
+        return "No se pudo leer el formulario enviado";
+    return string.IsNullOrWhiteSpace(texto) ? "Valor inválido" : texto;
+}
